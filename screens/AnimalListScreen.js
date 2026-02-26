@@ -1,11 +1,12 @@
 import * as React from 'react';
-import { View, Text, FlatList, Image, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Image, Pressable, ActivityIndicator, Modal, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { fetchAnimals, addFavorite, removeFavorite } from '../features/animals/animalsSlice';
 
 export default function AnimalListScreen() {
+  const [selectedImage, setSelectedImage] = React.useState(null);
   const dispatch = useDispatch();
   const { animals, favorites, status, error } = useSelector((state) => state.animals);
 
@@ -68,7 +69,9 @@ export default function AnimalListScreen() {
           const isFav = favorites.includes(item);
           return (
             <View style={styles.card}>
-              <Image source={{ uri: item }} style={styles.image} />
+              <Pressable onPress={() => setSelectedImage(item)}>
+                <Image source={{ uri: item }} style={styles.image} resizeMode="contain" />
+              </Pressable>
               <View style={styles.row}>
                 <Text style={styles.label}>{isFav ? '★ Favorite' : '☆ Not favorite'}</Text>
                 <Pressable style={styles.button} onPress={() => toggleFavorite(item)}>
@@ -79,6 +82,23 @@ export default function AnimalListScreen() {
           );
         }}
       />
+      <Modal
+        visible={Boolean(selectedImage)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedImage(null)}
+      >
+        <View style={styles.previewOverlay}>
+          <Pressable style={styles.previewCloseButton} onPress={() => setSelectedImage(null)}>
+            <Text style={styles.previewCloseText}>Close</Text>
+          </Pressable>
+          <Image
+            source={{ uri: selectedImage || undefined }}
+            style={styles.previewImage}
+            resizeMode="contain"
+          />
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -95,4 +115,23 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
   error: { color: '#b00020', fontSize: 16, marginBottom: 10, textAlign: 'center' },
   help: { marginTop: 10, color: '#444' },
+  previewOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  previewCloseButton: {
+    position: 'absolute',
+    top: 48,
+    right: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: '#f4511e',
+    zIndex: 1,
+  },
+  previewCloseText: { color: 'white', fontWeight: '600' },
+  previewImage: { width: '100%', height: '80%' },
 });

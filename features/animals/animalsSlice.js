@@ -6,7 +6,7 @@ export const fetchAnimals = createAsyncThunk(
     // TODO (Signpost 2): fetch 10 random dog images and return an array of URLs
     // API: https://dog.ceo/api/breeds/image/random/10
     // Expected: return data.message
-    const response = await fetch('https://dog.ceo/api/breeds/image/random/20');
+    const response = await fetch('https://dog.ceo/api/breeds/image/random/10');
     if(!response.ok){
         throw new Error('Faild to fetch animals');
     }
@@ -55,7 +55,7 @@ const animalsSlice = createSlice({
       })
       .addCase(fetchAnimals.fulfilled, (state, action) => {
         // TODO (Signpost 2): set status to 'succeeded' and set animals = action.payload
-        state.status = 'Succeeded';
+        state.status = 'succeeded';
         state.animals = action.payload;
       })
       .addCase(fetchAnimals.rejected, (state, action) => {
